@@ -25,6 +25,22 @@ if TYPE_CHECKING:
 logger = get_logger(__name__)
 
 
+def resolve_local_data_path(data_args: "DataArguments", dataset_name: str) -> str:
+    if os.path.isabs(dataset_name):
+        return dataset_name
+
+    candidates = [
+        dataset_name,
+        os.path.join(data_args.dataset_dir, dataset_name),
+        os.path.join(os.path.dirname(os.path.abspath(data_args.dataset_dir)), dataset_name),
+    ]
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            return candidate
+
+    return os.path.join(data_args.dataset_dir, dataset_name)
+
+
 def load_single_dataset(
     dataset_attr: "DatasetAttr",
     model_args: "ModelArguments",
@@ -45,7 +61,7 @@ def load_single_dataset(
 
     elif dataset_attr.load_from == "file":
         data_files = []
-        local_path = os.path.join(data_args.dataset_dir, dataset_attr.dataset_name)
+        local_path = resolve_local_data_path(data_args, dataset_attr.dataset_name)
         if os.path.isdir(local_path):  # is directory
             for file_name in os.listdir(local_path):
                 data_files.append(os.path.join(local_path, file_name))

@@ -108,8 +108,6 @@ def main(args):
     model_dir = args.model_name
     with open(args.data_dir, "r", encoding="utf-8") as file:
         original_data_list = json.load(file)
-    print(f"test mode: only use 50 data")
-    original_data_list = original_data_list[:50]  # for test
     tokenizer_new = AutoTokenizer.from_pretrained(model_dir, use_fast=False, trust_remote_code=True)
 
     questions = []

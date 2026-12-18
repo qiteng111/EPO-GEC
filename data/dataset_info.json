@@ -92,5 +92,24 @@
       "history": ""
     },
     "ranking": true
+  },
+  "my_cgec_stage1": {
+    "file_name": "path/a.json",
+    "columns": {
+      "prompt": "source",
+      "query": "",
+      "response": "target",
+      "history": ""
+    }
+  },
+  "my_cgec_epo": {
+    "file_name": "my_cgec_stage1_multi_predict.json",
+    "columns": {
+      "prompt": "source",
+      "query": "",
+      "response": "label_neg",
+      "history": ""
+    },
+    "ranking": true
   }
 }

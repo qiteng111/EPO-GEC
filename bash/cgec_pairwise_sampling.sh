@@ -1,38 +1,30 @@
 #!/bin/bash
-export CUDA_VISIBLE_DEVICES=3
+set -euo pipefail
 
+export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 
-lora_model="qwen2-sft-stage2"
-base_model="your_path_to_sft_stage1_full_model"
-checkpoint="1"
+base_model="path2"
+lora_model="../saves/qwen7b-my-cgec-stage1"
+full_model_dir="../saves/qwen7b-my-cgec-stage1-full"
+train_data="path/a.json"
+epo_output="../data/my_cgec_stage1_multi_predict.json"
 
+if [ ! -f "${full_model_dir}/config.json" ]; then
+    echo "----------------------------merge stage1 lora weight----------------------------"
+    python ../src/export_model.py \
+        --model_name_or_path "${base_model}" \
+        --adapter_name_or_path "${lora_model}" \
+        --template cgec \
+        --finetuning_type lora \
+        --export_dir "${full_model_dir}" \
+        --export_size 2 \
+        --export_legacy_format False
+else
+    echo "----------------------------stage1 full model already exists----------------------------"
+fi
 
-echo ----------------------------merge lora weight----------------------------
-python ../src/export_model.py \
-    --model_name_or_path ${base_model} \
-    --adapter_name_or_path "../saves/${lora_model}/checkpoint-${checkpoint}" \
-    --template cgec \
-    --finetuning_type lora \
-    --export_dir "../saves/${lora_model}/checkpoint-${checkpoint}/full-model" \
-    --export_size 2 \
-    --export_legacy_format False
-
-
-echo --------------using vllm to infer train for output multi seqs----------------------
+echo "--------------using vllm to infer train for output multi seqs----------------------"
 python ../utils/cgec_vllm_output_multi_seqs.py \
-        --data_dir "../data/FCGEC_train_single.json" \
-        --output_dir "../data/${lora_model}-checkpoint-${checkpoint}-FCGEC_train_single_multi_predict.json" \
-        --model_name  "../saves/${lora_model}/checkpoint-${checkpoint}/full-model"
-
-
-
-echo --------------using vllm to infer dev for output multi seqs----------------------
-python ../utils/cgec_vllm_output_multi_seqs.py \
-        --data_dir "../data/FCGEC_valid.json" \
-        --output_dir "../data/${lora_model}-checkpoint-${checkpoint}-FCGEC_valid_multi_predict.json" \
-        --model_name  "../saves/${lora_model}/checkpoint-${checkpoint}/full-model"
-
-
-
-
-
+    --data_dir "${train_data}" \
+    --output_dir "${epo_output}" \
+    --model_name "${full_model_dir}"

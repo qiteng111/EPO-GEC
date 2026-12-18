@@ -226,6 +226,7 @@ class CustomDPOPairTrainer(DPOTrainer):
 
         all_logps, valid_length, all_logps_with_edit_mask, valid_length_with_edit_mask \
             = get_batch_logps_with_edit_mask(logits=all_logits, labels=batch["labels"], edit_masks=edit_mask,
+                                             pivot_token_weight=self.finetuning_args.pivot_token_weight,
                                              edit_token_weight=self.finetuning_args.edit_token_weight,
                                              normal_token_weight=self.finetuning_args.normal_token_weight)
 
