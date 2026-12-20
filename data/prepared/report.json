@@ -1,0 +1,34 @@
+{
+  "mapping": {
+    "input": "source",
+    "output": "target",
+    "instruction": "provided by cgec template"
+  },
+  "input_counts": {
+    "train": 4016,
+    "valid": 502,
+    "test": 503
+  },
+  "source_overlap_before": {
+    "train/valid": 1,
+    "train/test": 2,
+    "valid/test": 0
+  },
+  "removed_train_rows_1based": [
+    297,
+    451,
+    3458,
+    3891
+  ],
+  "policy": "Exclude train sources found in valid/test; preserve all held-out rows and within-split duplicates.",
+  "output_counts": {
+    "train": 4012,
+    "valid": 502,
+    "test": 503
+  },
+  "duplicate_source_rows": {
+    "train": 4,
+    "valid": 0,
+    "test": 1
+  }
+}

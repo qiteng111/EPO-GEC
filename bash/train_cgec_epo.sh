@@ -1,9 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+if [[ -z "${SLURM_JOB_ID:-}" ]]; then
+    export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+fi
 
-model_name_or_path="../saves/qwen7b-my-cgec-stage1-full"
+model_name_or_path="${CGEC_SFT_MODEL:-../saves/qwen7b-my-cgec-stage1-full}"
 dataset="my_cgec_epo"
 pref_loss=sigmoid
 use_length_normalized=false
@@ -34,10 +36,10 @@ accelerate launch --num_processes 1 ../src/train_bash.py \
     --pref_margin "${pref_margin}" \
     --model_name_or_path "${model_name_or_path}" \
     --do_train \
-    --dataset_dir ../data \
+    --dataset_dir "${CGEC_DATASET_DIR:-../data}" \
     --dataset "${dataset}" \
-    --val_size 0.1 \
-    --preprocessing_num_workers 8 \
+    --val_dataset my_cgec_epo_valid \
+    --preprocessing_num_workers "${CGEC_PREPROCESS_WORKERS:-8}" \
     --cutoff_len 200 \
     --template cgec \
     --finetuning_type lora \

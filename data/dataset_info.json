@@ -94,13 +94,26 @@
     "ranking": true
   },
   "my_cgec_stage1": {
-    "file_name": "path/a.json",
+    "file_name": "prepared/train.json",
     "columns": {
       "prompt": "source",
       "query": "",
       "response": "target",
       "history": ""
     }
+  },
+  "my_cgec_valid": {
+    "file_name": "prepared/valid.json",
+    "columns": {"prompt": "source", "query": "", "response": "target", "history": ""}
+  },
+  "my_cgec_test": {
+    "file_name": "prepared/test.json",
+    "columns": {"prompt": "source", "query": "", "response": "target", "history": ""}
+  },
+  "my_cgec_epo_valid": {
+    "file_name": "my_cgec_valid_multi_predict.json",
+    "columns": {"prompt": "source", "query": "", "response": "label_neg", "history": ""},
+    "ranking": true
   },
   "my_cgec_epo": {
     "file_name": "my_cgec_stage1_multi_predict.json",

@@ -1,4 +1,5 @@
 import sys
+import os
 sys.path.append('../utils/ChERRANT/modules')  # Add the ChERRANT modules to the path
 sys.path.append('../utils/ChERRANT')
 import argparse
@@ -68,7 +69,9 @@ def process_item(data):
 
 
 def process_data(data_list):
-    num_processes = cpu_count()
+    # Respect the CPU allocation instead of spawning workers for the entire node.
+    available_cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else cpu_count()
+    num_processes = max(1, min(available_cpus, int(os.environ.get("SLURM_CPUS_PER_TASK", available_cpus))))
     output_data_list = []
     count = 0
     count1 = 0
